@@ -147,7 +147,7 @@ class RandomWalksGenerator:
             if layer_size == 0:
                 break
             if layer_size > width:
-                random_indices = torch.randperm(layer_size)[:width]
+                random_indices, _ = torch.randperm(layer_size, device=graph.device)[:width].sort()
                 layer_size = width
                 next_states = next_states[random_indices]
                 next_states_hashes = next_states_hashes[random_indices]

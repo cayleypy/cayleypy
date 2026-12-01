@@ -123,3 +123,14 @@ def test_random_walks_bfs_matrix_groups():
     x, y = graph.random_walks(width=100, length=50, mode="bfs")
     assert x.shape == (4635, 3, 3)
     assert y.shape == (4635,)
+
+
+def test_random_walks_bfs_unique_when_subsampled():
+    torch.manual_seed(0)
+    graph = CayleyGraph(PermutationGroups.lrx(5), device="cpu", random_seed=0)
+    x, _ = graph.random_walks(width=4, length=8, mode="bfs")
+    assert torch.unique(x, dim=0).shape[0] == x.shape[0]
+
+    matrix_graph = CayleyGraph(MatrixGroups.heisenberg(), device="cpu", random_seed=0)
+    mx, _ = matrix_graph.random_walks(width=10, length=12, mode="bfs")
+    assert torch.unique(mx.reshape(mx.shape[0], -1), dim=0).shape[0] == mx.shape[0]
