@@ -4,7 +4,7 @@ import torch
 from cayleypy.device_config import DeviceConfig
 
 
-def test_numbered_cuda_device(monkeypatch):
+def test_numbered_cuda_device(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.cuda, "device_count", lambda: 2)
 
@@ -14,7 +14,7 @@ def test_numbered_cuda_device(monkeypatch):
     assert cfg.num_gpus == 1
 
 
-def test_numbered_cuda_device_out_of_range(monkeypatch):
+def test_numbered_cuda_device_out_of_range(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.cuda, "device_count", lambda: 2)
 
@@ -22,7 +22,7 @@ def test_numbered_cuda_device_out_of_range(monkeypatch):
         DeviceConfig.create(device="cuda:2")
 
 
-def test_numbered_cuda_device_invalid_index(monkeypatch):
+def test_numbered_cuda_device_invalid_index(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.cuda, "device_count", lambda: 2)
 
@@ -30,7 +30,9 @@ def test_numbered_cuda_device_invalid_index(monkeypatch):
         DeviceConfig.create(device="cuda:abc")
 
 
-def test_numbered_cuda_device_rejects_multiple_num_gpus(monkeypatch):
+def test_numbered_cuda_device_rejects_multiple_num_gpus(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.cuda, "device_count", lambda: 2)
 
