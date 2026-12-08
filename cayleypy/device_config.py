@@ -63,8 +63,23 @@ class DeviceConfig:
 
         if device == "gpu":
             device = "cuda"
+        if isinstance(device, str) and device.startswith("cuda:"):
+            try:
+                parsed = torch.device(device)
+            except RuntimeError as exc:
+                raise ValueError(f"Invalid CUDA device '{device}'.") from exc
+            if parsed.type != "cuda" or parsed.index is None or parsed.index < 0:
+                raise ValueError(f"Invalid CUDA device '{device}'.")
+            if num_gpus not in [None, 1]:
+                raise ValueError(f"device='{device}' only supports num_gpus=None or 1.")
+            if not torch.cuda.is_available():
+                raise ValueError("CUDA was requested, but CUDA is not available.")
+            available = torch.cuda.device_count()
+            if parsed.index >= available:
+                raise ValueError(f"CUDA device {parsed} is not available.")
+            return (parsed,)
         if device not in ["auto", "cpu", "cuda"]:
-            raise ValueError("device must be one of 'auto', 'cpu', 'cuda', or 'gpu'.")
+            raise ValueError("device must be one of 'auto', 'cpu', 'cuda', 'cuda:<idx>', or 'gpu'.")
 
         if device == "cpu":
             if num_gpus not in [None, 0, 1]:
